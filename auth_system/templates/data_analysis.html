@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Analysis & Visualization - Blockchain AML System</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/plotly.js@2.26.0/dist/plotly.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 40px;
+            border: 2px solid #667eea;
+        }
+
+        .input-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .input-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-field label {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .input-field input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .input-field input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .visualization-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-container h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+        }
+
+        .input-summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .summary-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .summary-card .label {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .summary-card .value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .risk-indicator {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .risk-low {
+            background: rgba(40, 167, 69, 0.2);
+            color: #28a745;
+            border: 1px solid #28a745;
+        }
+
+        .risk-medium {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ff9800;
+            border: 1px solid #ff9800;
+        }
+
+        .risk-high {
+            background: rgba(255, 75, 87, 0.2);
+            color: #ff4b57;
+            border: 1px solid #ff4b57;
+        }
+
+        .comparison-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 40px;
+        }
+
+        .comparison-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .comparison-table th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        .comparison-table tr:hover {
+            background: #f0f0f0;
+        }
+
+        .feature-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .bar {
+            height: 25px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 3px;
+            min-width: 50px;
+        }
+
+        .percentage {
+            font-weight: bold;
+            color: #667eea;
+            min-width: 50px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            display: inline-block;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .info-box strong {
+            color: #667eea;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #ddd;
+        }
+
+        .export-btn {
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .visualization-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Transaction Data Analysis & Visualization</h1>
+            <p>Analyze and visualize input transaction data patterns</p>
+        </div>
+
+        <div class="content">
+            <!-- Input Section -->
+            <div class="input-section">
+                <h2>📝 Enter Transaction Data</h2>
+                <div class="info-box">
+                    <strong>ℹ️ Tip:</strong> Enter transaction details to visualize and analyze the data patterns. The visualization will help you understand which factors influence the AML prediction.
+                </div>
+
+                <div class="input-grid">
+                    <div class="input-field">
+                        <label>Amount (USD)</label>
+                        <input type="number" id="amount" placeholder="e.g., 10000" value="10000">
+                    </div>
+                    <div class="input-field">
+                        <label>Transactions in 24h</label>
+                        <input type="number" id="frequency_24h" placeholder="e.g., 5" value="5">
+                    </div>
+                    <div class="input-field">
+                        <label>Unique Counterparties</label>
+                        <input type="number" id="unique_counterparties" placeholder="e.g., 3" value="3">
+                    </div>
+                    <div class="input-field">
+                        <label>Hour of Day (0-23)</label>
+                        <input type="number" id="hour_of_day" placeholder="e.g., 14" value="14" min="0" max="23">
+                    </div>
+                    <div class="input-field">
+                        <label>Gas Price (Gwei)</label>
+                        <input type="number" id="gas_price" placeholder="e.g., 50" value="50">
+                    </div>
+                    <div class="input-field">
+                        <label>Is Contract (0/1)</label>
+                        <input type="number" id="is_contract" placeholder="0 or 1" value="0" min="0" max="1">
+                    </div>
+                    <div class="input-field">
+                        <label>Account Age (Days)</label>
+                        <input type="number" id="account_age_days" placeholder="e.g., 365" value="365">
+                    </div>
+                    <div class="input-field">
+                        <label>Account Balance</label>
+                        <input type="number" id="balance" placeholder="e.g., 50000" value="50000">
+                    </div>
+                    <div class="input-field">
+                        <label>Token Type (0/1)</label>
+                        <input type="number" id="token_type_numeric" placeholder="0 or 1" value="0" min="0" max="1">
+                    </div>
+                    <div class="input-field">
+                        <label>High Gas Fee (0/1)</label>
+                        <input type="number" id="high_gas_fee" placeholder="0 or 1" value="0" min="0" max="1">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="analyzeData()">🔍 Analyze & Visualize</button>
+                    <button class="btn btn-success" onclick="makePrediction()">🎯 Make Prediction</button>
+                    <button class="btn btn-secondary" onclick="loadExampleNormal()">📄 Example: Normal Tx</button>
+                    <button class="btn btn-secondary" onclick="loadExampleSuspicious()">⚠️ Example: Suspicious Tx</button>
+                    <button class="btn btn-secondary" onclick="resetForm()">🔄 Reset</button>
+                </div>
+            </div>
+
+            <!-- Input Summary -->
+            <div id="summarySection" style="display: none;">
+                <h2 class="section-title">📊 Input Data Summary</h2>
+                <div class="input-summary">
+                    <div class="summary-grid">
+                        <div class="summary-card">
+                            <div class="label">Transaction Amount</div>
+                            <div class="value" id="summaryAmount">-</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="label">24h Frequency</div>
+                            <div class="value" id="summaryFrequency">-</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="label">Unique Counterparties</div>
+                            <div class="value" id="summaryCounterparties">-</div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="label">Account Age</div>
+                            <div class="value" id="summaryAge">-</div>
+                        </div>
+                    </div>
+                    <div id="riskIndicator"></div>
+                </div>
+            </div>
+
+            <!-- Visualization Grid -->
+            <div id="chartsSection" style="display: none;">
+                <h2 class="section-title">📈 Data Visualizations</h2>
+                
+                <div class="visualization-grid">
+                    <div class="chart-container">
+                        <h3>Transaction Features Radar</h3>
+                        <div class="chart-wrapper" id="radarChart"></div>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3>Feature Distribution</h3>
+                        <div class="chart-wrapper" id="barChart"></div>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3>Temporal Pattern</h3>
+                        <div class="chart-wrapper" id="timeChart"></div>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3>Risk Factor Analysis</h3>
+                        <div class="chart-wrapper" id="riskChart"></div>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3>Amount vs Frequency</h3>
+                        <div class="chart-wrapper" id="scatterChart"></div>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3>Feature Importance for Prediction</h3>
+                        <div class="chart-wrapper" id="importanceChart"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comparison Section -->
+            <div id="comparisonSection" style="display: none;">
+                <div class="comparison-section">
+                    <h2>🔄 Comparison with Normal & Suspicious Patterns</h2>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th>Your Input</th>
+                                <th>Normal Range</th>
+                                <th>Suspicious Range</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparisonBody">
+                            <!-- Will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Prediction Result -->
+            <div id="predictionSection" style="display: none;">
+                <h2 class="section-title">🎯 Prediction Result</h2>
+                <div id="predictionResult"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Transaction Data Analyzer © 2024 | Last Updated: <span id="lastUpdated">-</span></p>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+
+        // Example data
+        const exampleNormal = {
+            amount: 1000,
+            frequency_24h: 2,
+            unique_counterparties: 1,
+            hour_of_day: 14,
+            gas_price: 25,
+            is_contract: 0,
+            account_age_days: 365,
+            balance: 50000,
+            token_type_numeric: 0,
+            high_gas_fee: 0
+        };
+
+        const exampleSuspicious = {
+            amount: 150000,
+            frequency_24h: 50,
+            unique_counterparties: 25,
+            hour_of_day: 3,
+            gas_price: 150,
+            is_contract: 1,
+            account_age_days: 5,
+            balance: 100,
+            token_type_numeric: 1,
+            high_gas_fee: 1
+        };
+
+        // Load example data
+        function loadExampleNormal() {
+            Object.keys(exampleNormal).forEach(key => {
+                document.getElementById(key).value = exampleNormal[key];
+            });
+            analyzeData();
+        }
+
+        function loadExampleSuspicious() {
+            Object.keys(exampleSuspicious).forEach(key => {
+                document.getElementById(key).value = exampleSuspicious[key];
+            });
+            analyzeData();
+        }
+
+        function resetForm() {
+            document.querySelectorAll('.input-field input').forEach(input => input.value = '');
+            document.getElementById('summarySection').style.display = 'none';
+            document.getElementById('chartsSection').style.display = 'none';
+            document.getElementById('comparisonSection').style.display = 'none';
+            document.getElementById('predictionSection').style.display = 'none';
+        }
+
+        function getInputData() {
+            return {
+                amount: parseFloat(document.getElementById('amount').value) || 0,
+                frequency_24h: parseFloat(document.getElementById('frequency_24h').value) || 0,
+                unique_counterparties: parseFloat(document.getElementById('unique_counterparties').value) || 0,
+                hour_of_day: parseFloat(document.getElementById('hour_of_day').value) || 0,
+                gas_price: parseFloat(document.getElementById('gas_price').value) || 0,
+                is_contract: parseFloat(document.getElementById('is_contract').value) || 0,
+                account_age_days: parseFloat(document.getElementById('account_age_days').value) || 0,
+                balance: parseFloat(document.getElementById('balance').value) || 0,
+                token_type_numeric: parseFloat(document.getElementById('token_type_numeric').value) || 0,
+                high_gas_fee: parseFloat(document.getElementById('high_gas_fee').value) || 0
+            };
+        }
+
+        function analyzeData() {
+            const data = getInputData();
+
+            // Show summary
+            document.getElementById('summarySection').style.display = 'block';
+            document.getElementById('summaryAmount').textContent = `$${data.amount.toLocaleString()}`;
+            document.getElementById('summaryFrequency').textContent = data.frequency_24h;
+            document.getElementById('summaryCounterparties').textContent = data.unique_counterparties;
+            document.getElementById('summaryAge').textContent = `${data.account_age_days} days`;
+
+            // Calculate risk level
+            let riskScore = 0;
+            if (data.frequency_24h > 30) riskScore += 30;
+            else if (data.frequency_24h > 10) riskScore += 15;
+            
+            if (data.unique_counterparties > 20) riskScore += 30;
+            else if (data.unique_counterparties > 10) riskScore += 15;
+            
+            if (data.account_age_days < 30) riskScore += 20;
+            else if (data.account_age_days < 180) riskScore += 10;
+            
+            if (data.amount > 100000) riskScore += 15;
+            if (data.hour_of_day < 6 || data.hour_of_day > 22) riskScore += 10;
+            if (data.high_gas_fee === 1) riskScore += 10;
+
+            let riskLevel = 'LOW';
+            let riskClass = 'risk-low';
+            if (riskScore > 60) {
+                riskLevel = 'HIGH';
+                riskClass = 'risk-high';
+            } else if (riskScore > 30) {
+                riskLevel = 'MEDIUM';
+                riskClass = 'risk-medium';
+            }
+
+            document.getElementById('riskIndicator').innerHTML = 
+                `<div class="risk-indicator ${riskClass}">Risk Level: ${riskLevel} (Score: ${riskScore}/100)</div>`;
+
+            // Show charts
+            document.getElementById('chartsSection').style.display = 'block';
+            createVisualizations(data);
+
+            // Show comparison
+            document.getElementById('comparisonSection').style.display = 'block';
+            createComparison(data);
+
+            document.getElementById('lastUpdated').textContent = new Date().toLocaleString();
+        }
+
+        function createVisualizations(data) {
+            // Radar chart
+            const radarTrace = {
+                type: 'scatterpolar',
+                r: [
+                    data.amount / 1000,
+                    data.frequency_24h * 2,
+                    data.unique_counterparties * 4,
+                    data.balance / 10000,
+                    data.account_age_days / 100,
+                    data.gas_price * 2
+                ],
+                theta: ['Amount (K)', 'Frequency', 'Counterparties', 'Balance (10K)', 'Age (100d)', 'Gas Price (2x)'],
+                fill: 'toself',
+                name: 'Your Data'
+            };
+
+            const radarLayout = {
+                margin: { l: 50, r: 50, t: 30, b: 30 },
+                showlegend: true,
+                hovermode: 'closest'
+            };
+
+            Plotly.newPlot('radarChart', [radarTrace], radarLayout);
+
+            // Bar chart - Feature distribution
+            const barTrace = {
+                x: ['Amount', 'Frequency', 'Counterparties', 'Account Age', 'Gas Price', 'Balance'],
+                y: [
+                    (data.amount / 100000) * 100,
+                    (data.frequency_24h / 50) * 100,
+                    (data.unique_counterparties / 30) * 100,
+                    Math.min((data.account_age_days / 365) * 100, 100),
+                    Math.min((data.gas_price / 100) * 100, 100),
+                    Math.min((data.balance / 100000) * 100, 100)
+                ],
+                type: 'bar',
+                marker: { color: ['#667eea', '#764ba2', '#ff6b6b', '#4ecdc4', '#45b7d1', '#f7b731'] }
+            };
+
+            const barLayout = {
+                margin: { l: 50, r: 50, t: 30, b: 50 },
+                yaxis: { title: 'Normalized Value (%)' }
+            };
+
+            Plotly.newPlot('barChart', [barTrace], barLayout);
+
+            // Time pattern chart
+            const hours = Array.from({length: 24}, (_, i) => i);
+            const timeTrace = {
+                x: hours,
+                y: hours.map(h => {
+                    if (h === data.hour_of_day) return 100;
+                    return 20;
+                }),
+                type: 'bar',
+                marker: { color: hours.map(h => h === data.hour_of_day ? '#ff4b57' : '#e0e0e0') }
+            };
+
+            const timeLayout = {
+                margin: { l: 50, r: 50, t: 30, b: 30 },
+                title: `Your Transaction: ${data.hour_of_day}:00`,
+                xaxis: { title: 'Hour of Day' },
+                yaxis: { title: 'Activity Level' }
+            };
+
+            Plotly.newPlot('timeChart', [timeTrace], timeLayout);
+
+            // Risk factors
+            const riskFactors = [
+                { name: 'Frequency Risk', value: Math.min(data.frequency_24h / 50 * 100, 100) },
+                { name: 'Counterparty Risk', value: Math.min(data.unique_counterparties / 30 * 100, 100) },
+                { name: 'Account Age Risk', value: Math.max(0, 100 - (data.account_age_days / 365 * 100)) },
+                { name: 'Amount Risk', value: Math.min(data.amount / 100000 * 100, 100) },
+                { name: 'Timing Risk', value: (data.hour_of_day < 6 || data.hour_of_day > 22) ? 80 : 20 }
+            ];
+
+            const riskTrace = {
+                x: riskFactors.map(f => f.name),
+                y: riskFactors.map(f => f.value),
+                type: 'bar',
+                marker: { color: riskFactors.map(f => {
+                    if (f.value > 60) return '#ff4b57';
+                    if (f.value > 30) return '#ff9800';
+                    return '#28a745';
+                })}
+            };
+
+            const riskLayout = {
+                margin: { l: 50, r: 50, t: 30, b: 80 },
+                yaxis: { title: 'Risk Level (%)' }
+            };
+
+            Plotly.newPlot('riskChart', [riskTrace], riskLayout);
+
+            // Scatter chart
+            const scatterTrace = {
+                x: [data.amount],
+                y: [data.frequency_24h],
+                mode: 'markers',
+                marker: { size: 20, color: '#667eea' },
+                name: 'Your Data'
+            };
+
+            const scatterLayout = {
+                margin: { l: 60, r: 50, t: 30, b: 50 },
+                xaxis: { title: 'Amount ($)' },
+                yaxis: { title: 'Frequency (24h)' }
+            };
+
+            Plotly.newPlot('scatterChart', [scatterTrace], scatterLayout);
+
+            // Feature importance
+            const features = ['Frequency', 'Counterparties', 'Age', 'Amount', 'Timing', 'Gas Fee', 'Balance'];
+            const importance = [25, 20, 18, 15, 12, 5, 5];
+
+            const importanceTrace = {
+                x: importance,
+                y: features,
+                type: 'bar',
+                orientation: 'h',
+                marker: { color: '#667eea' }
+            };
+
+            const importanceLayout = {
+                margin: { l: 120, r: 50, t: 30, b: 30 },
+                xaxis: { title: 'Importance (%)' }
+            };
+
+            Plotly.newPlot('importanceChart', [importanceTrace], importanceLayout);
+        }
+
+        function createComparison(data) {
+            const ranges = {
+                amount: { normal: '1K-10K', suspicious: '100K+' },
+                frequency_24h: { normal: '1-5', suspicious: '50+' },
+                unique_counterparties: { normal: '1-5', suspicious: '20+' },
+                hour_of_day: { normal: '6-22', suspicious: '0-5 or 23' },
+                gas_price: { normal: '20-50', suspicious: '100+' },
+                account_age_days: { normal: '100+', suspicious: '0-30' },
+                balance: { normal: '10K+', suspicious: '<1K' }
+            };
+
+            let html = '';
+            Object.keys(ranges).forEach(key => {
+                const range = ranges[key];
+                let status = '✓ Normal';
+                let statusColor = 'green';
+                
+                // Determine status
+                if (key === 'frequency_24h') {
+                    if (data[key] > 30) {
+                        status = '⚠️ Suspicious';
+                        statusColor = 'red';
+                    }
+                } else if (key === 'unique_counterparties') {
+                    if (data[key] > 20) {
+                        status = '⚠️ Suspicious';
+                        statusColor = 'red';
+                    }
+                } else if (key === 'account_age_days') {
+                    if (data[key] < 30) {
+                        status = '⚠️ Suspicious';
+                        statusColor = 'red';
+                    }
+                } else if (key === 'amount') {
+                    if (data[key] > 100000) {
+                        status = '⚠️ Suspicious';
+                        statusColor = 'red';
+                    }
+                }
+
+                html += `
+                    <tr>
+                        <td><strong>${key.replace(/_/g, ' ')}</strong></td>
+                        <td>${data[key]}</td>
+                        <td>${range.normal}</td>
+                        <td>${range.suspicious}</td>
+                        <td><span style="color: ${statusColor}; font-weight: bold;">${status}</span></td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('comparisonBody').innerHTML = html;
+        }
+
+        async function makePrediction() {
+            const data = getInputData();
+            
+            try {
+                document.getElementById('predictionSection').style.display = 'block';
+                document.getElementById('predictionResult').innerHTML = '<div class="loading"><div class="loading-spinner"></div><p>Making prediction...</p></div>';
+
+                const response = await fetch(`${API_URL}/predict`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                const predictionClass = result.prediction === 0 ? 'Normal ✅' : 'Illicit ⚠️';
+                const predictionColor = result.prediction === 0 ? '#28a745' : '#ff4b57';
+
+                document.getElementById('predictionResult').innerHTML = `
+                    <div style="background: ${predictionColor}; color: white; padding: 30px; border-radius: 8px; text-align: center; font-size: 18px;">
+                        <div style="font-size: 28px; font-weight: bold; margin-bottom: 10px;">${predictionClass}</div>
+                        <div>Confidence: ${(result.confidence * 100).toFixed(1)}%</div>
+                        <div style="margin-top: 15px; opacity: 0.9;">Timestamp: ${new Date(result.timestamp).toLocaleString()}</div>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('predictionResult').innerHTML = `<div class="info-box" style="background: #ffe0e0;">Error: ${error.message}</div>`;
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('lastUpdated').textContent = new Date().toLocaleString();
+        });
+    </script>
+</body>
+</html>

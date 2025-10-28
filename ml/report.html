@@ -1,0 +1,135 @@
+<html><head><meta charset='utf-8'><title>ML Outputs Report</title>
+<style>body{font-family:Arial,Helvetica,sans-serif; margin:24px;} .section{margin-bottom:32px;} h1{font-size:24px}</style>
+</head><body>
+<h1>ML Outputs Report</h1>
+<div class='section'><h2>Summary</h2>
+<p><strong>Model:</strong> VotingEnsemble-v1</p>
+<p><strong>Accuracy:</strong> 0.5652173913043478</p>
+<p><strong>F1 score:</strong> 0.5652173913043478</p>
+</div>
+<div class='section'><h2>Plots</h2>
+<img src="mixer_feature_importance.png" alt="mixer_feature_importance.png" style="max-width:100%; height:auto; margin:10px 0;"/>
+<img src="mixer_pred_counts.png" alt="mixer_pred_counts.png" style="max-width:100%; height:auto; margin:10px 0;"/>
+<img src="predictions_summary.png" alt="predictions_summary.png" style="max-width:100%; height:auto; margin:10px 0;"/>
+<img src="risk_scores_hist.png" alt="risk_scores_hist.png" style="max-width:100%; height:auto; margin:10px 0;"/>
+<img src="shap_feature_importance.png" alt="shap_feature_importance.png" style="max-width:100%; height:auto; margin:10px 0;"/>
+<img src="shap_mean_values.png" alt="shap_mean_values.png" style="max-width:100%; height:auto; margin:10px 0;"/>
+</div>
+<div class='section'><h2>Raw JSON Outputs</h2>
+<h3>predictions.json</h3>
+<pre style='background:#f6f6f6;padding:12px;border-radius:6px'>{
+  "modelHash": "0x4eedf7726f736343035fb8f3f54207d31cb9186f85057a2192eeeeb59d447461",
+  "metadata": "VotingEnsemble-v1",
+  "accuracy": 0.5652173913043478,
+  "f1_score": 0.5652173913043478,
+  "timestamp": "2025-09-24T22:00:46.537907"
+}</pre>
+<h3>mixer_risk_scores.json</h3>
+<pre style='background:#f6f6f6;padding:12px;border-radius:6px'>{
+  "risk_scores": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.6,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.6,
+    0.0,
+    0.0,
+    0.2,
+    0.0,
+    0.0,
+    0.6,
+    0.2,
+    0.2,
+    0.0,
+    0.0,
+    0.6,
+    0.6,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "predictions": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "model_hash": "0x82ed5e5c98cc90f965f0e313743cad213e17e0bd65b68b6c768c2162d4118364",
+  "feature_importance": [
+    0.028555600322320747,
+    0.0,
+    0.06227272257691264,
+    0.17767929089444004,
+    0.18744188929523348,
+    0.14525919957023886,
+    0.23032500671501485,
+    0.16846629062583945
+  ]
+}</pre>
+<h3>shap_explanation.json</h3>
+<pre style='background:#f6f6f6;padding:12px;border-radius:6px'>{
+  "shap_hash": "0x8f5c517da99f826be966d4105b11cbae3f94b4e02e0c2f82ec05975abb585098",
+  "feature_importance": [
+    0.09839195758104324,
+    0.12278550863265991,
+    0.11645429581403732,
+    0.06192756071686745,
+    0.0683523491024971,
+    0.08129098266363144,
+    0.10743054002523422,
+    0.08116023987531662,
+    0.07847721874713898,
+    0.1837293654680252
+  ],
+  "sample_size": 74,
+  "mean_shap_values": [
+    0.6532541888723814,
+    1.1149670409973729,
+    0.6542487528605061,
+    0.4562945657145603,
+    0.1522250647470899,
+    0.5575114390108712,
+    0.7817687873309852,
+    0.8559544754535683,
+    0.34488155446770424,
+    0.9928070522084225
+  ]
+}</pre>
+</div>
+</body></html>

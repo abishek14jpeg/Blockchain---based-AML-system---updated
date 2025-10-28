@@ -1,0 +1,40 @@
+{
+  "timestamp": "2025-10-28T03:12:49.228031",
+  "rf_accuracy": 0.991,
+  "iso_accuracy": 0.8645,
+  "rf_auc": 0.9985843137254903,
+  "rf_confusion_matrix": [
+    [
+      1697,
+      3
+    ],
+    [
+      15,
+      285
+    ]
+  ],
+  "iso_confusion_matrix": [
+    [
+      1439,
+      261
+    ],
+    [
+      10,
+      290
+    ]
+  ],
+  "feature_names": [
+    "amount",
+    "frequency_24h",
+    "unique_counterparties",
+    "hour_of_day",
+    "gas_price",
+    "is_contract",
+    "account_age_days",
+    "balance",
+    "token_type_numeric",
+    "high_gas_fee"
+  ],
+  "training_samples": 8000,
+  "test_samples": 2000
+}

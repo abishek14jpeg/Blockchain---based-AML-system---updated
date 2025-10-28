@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML Model Visualizations - Blockchain AML System</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/plotly.js@2.26.0/dist/plotly.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .metric-card .label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .metric-card .value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .section {
+            margin-bottom: 50px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            display: inline-block;
+        }
+
+        .visualization-container {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            margin: 20px 0;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .confusion-matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+        }
+
+        .confusion-matrix-table td,
+        .confusion-matrix-table th {
+            padding: 15px;
+            text-align: center;
+            border: 1px solid #ddd;
+            font-size: 16px;
+        }
+
+        .confusion-matrix-table th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        .confusion-matrix-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .true-negative {
+            background: #d4edda;
+        }
+
+        .false-positive {
+            background: #fff3cd;
+        }
+
+        .false-negative {
+            background: #f8d7da;
+        }
+
+        .true-positive {
+            background: #d1ecf1;
+        }
+
+        .metrics-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+        }
+
+        .metrics-table td,
+        .metrics-table th {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .metrics-table th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        .metrics-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .feature-importance-list {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            background: #f8f9fa;
+        }
+
+        .feature-name {
+            flex: 0 0 200px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .feature-bar {
+            flex: 1;
+            height: 25px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 3px;
+            margin: 0 15px;
+            position: relative;
+        }
+
+        .feature-value {
+            flex: 0 0 80px;
+            text-align: right;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #f5c6cb;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #c3e6cb;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: transform 0.2s ease;
+            margin: 10px 5px 0 0;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #ddd;
+        }
+
+        @media (max-width: 768px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 ML Model Performance Visualizations</h1>
+            <p>Comprehensive Analysis of Blockchain AML Detection Models</p>
+        </div>
+
+        <div class="content">
+            <!-- Metrics Overview -->
+            <div class="metrics-grid" id="metricsGrid">
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <p>Loading metrics...</p>
+                </div>
+            </div>
+
+            <!-- Random Forest Section -->
+            <div class="section">
+                <h2 class="section-title">🌲 Random Forest Model</h2>
+                
+                <div class="visualization-container">
+                    <h3>Confusion Matrix</h3>
+                    <table class="confusion-matrix-table" id="rfConfusionTable">
+                        <tr>
+                            <th></th>
+                            <th>Predicted Normal</th>
+                            <th>Predicted Illicit</th>
+                        </tr>
+                        <tr>
+                            <th>Actual Normal</th>
+                            <td class="true-negative">-</td>
+                            <td class="false-positive">-</td>
+                        </tr>
+                        <tr>
+                            <th>Actual Illicit</th>
+                            <td class="false-negative">-</td>
+                            <td class="true-positive">-</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="visualization-container">
+                    <h3>Classification Metrics</h3>
+                    <table class="metrics-table" id="rfMetricsTable">
+                        <tr>
+                            <th>Metric</th>
+                            <th>Value</th>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Isolation Forest Section -->
+            <div class="section">
+                <h2 class="section-title">🏝️ Isolation Forest Model</h2>
+                
+                <div class="visualization-container">
+                    <h3>Confusion Matrix</h3>
+                    <table class="confusion-matrix-table" id="ifConfusionTable">
+                        <tr>
+                            <th></th>
+                            <th>Predicted Normal</th>
+                            <th>Predicted Illicit</th>
+                        </tr>
+                        <tr>
+                            <th>Actual Normal</th>
+                            <td class="true-negative">-</td>
+                            <td class="false-positive">-</td>
+                        </tr>
+                        <tr>
+                            <th>Actual Illicit</th>
+                            <td class="false-negative">-</td>
+                            <td class="true-positive">-</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="visualization-container">
+                    <h3>Classification Metrics</h3>
+                    <table class="metrics-table" id="ifMetricsTable">
+                        <tr>
+                            <th>Metric</th>
+                            <th>Value</th>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Feature Importance Section -->
+            <div class="section">
+                <h2 class="section-title">📊 Feature Importance</h2>
+                
+                <div class="visualization-container">
+                    <h3>Random Forest Feature Importance</h3>
+                    <div class="feature-importance-list" id="featureImportanceList">
+                        <div class="loading">
+                            <p>Loading feature importance...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROC Curve Section -->
+            <div class="section">
+                <h2 class="section-title">📈 ROC Curve Analysis</h2>
+                
+                <div class="visualization-container">
+                    <div id="rocCurveChart" class="chart-wrapper"></div>
+                </div>
+            </div>
+
+            <!-- Comparison Section -->
+            <div class="section">
+                <h2 class="section-title">🔄 Model Comparison</h2>
+                
+                <div class="visualization-container">
+                    <div id="modelComparisonChart" class="chart-wrapper"></div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="text-align: center; margin: 40px 0;">
+                <button class="btn" onclick="refreshData()">🔄 Refresh Data</button>
+                <button class="btn btn-secondary" onclick="window.history.back()">← Go Back</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Last Updated: <span id="lastUpdated">-</span></p>
+            <p>Blockchain AML System © 2024</p>
+        </div>
+    </div>
+
+    <script>
+        const ML_API_URL = 'http://localhost:8000';
+
+        async function loadAllData() {
+            try {
+                // Load confusion matrix data
+                const confusionResponse = await fetch(`${ML_API_URL}/visualizations/confusion-matrix-data`);
+                const confusionData = await confusionResponse.json();
+
+                // Load all metrics
+                const metricsResponse = await fetch(`${ML_API_URL}/visualizations/all-metrics`);
+                const metricsData = await metricsResponse.json();
+
+                // Load feature importance
+                const featureResponse = await fetch(`${ML_API_URL}/visualizations/feature-importance`);
+                const featureData = await featureResponse.json();
+
+                // Populate metrics grid
+                populateMetricsGrid(metricsData.metrics);
+
+                // Populate confusion matrices
+                if (confusionData.data.random_forest) {
+                    populateConfusionMatrix(confusionData.data.random_forest, 'rfConfusionTable', 'rfMetricsTable');
+                }
+                if (confusionData.data.isolation_forest) {
+                    populateConfusionMatrix(confusionData.data.isolation_forest, 'ifConfusionTable', 'ifMetricsTable');
+                }
+
+                // Populate feature importance
+                if (featureData.importances) {
+                    populateFeatureImportance(featureData.importances);
+                }
+
+                // Create ROC curve chart
+                if (confusionData.data.roc_curve) {
+                    createROCChart(confusionData.data.roc_curve);
+                }
+
+                // Create model comparison chart
+                createModelComparisonChart(metricsData.metrics);
+
+                // Update last updated timestamp
+                document.getElementById('lastUpdated').textContent = new Date().toLocaleString();
+
+            } catch (error) {
+                console.error('Error loading data:', error);
+                showError('Failed to load data. Please check if the ML service is running.');
+            }
+        }
+
+        function populateMetricsGrid(metrics) {
+            const grid = document.getElementById('metricsGrid');
+            grid.innerHTML = `
+                <div class="metric-card">
+                    <div class="label">Random Forest Accuracy</div>
+                    <div class="value">${(metrics.rf_accuracy * 100).toFixed(1)}%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Isolation Forest Accuracy</div>
+                    <div class="value">${(metrics.iso_accuracy * 100).toFixed(1)}%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">RF AUC Score</div>
+                    <div class="value">${metrics.rf_auc.toFixed(3)}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Test Samples</div>
+                    <div class="value">${metrics.test_samples}</div>
+                </div>
+            `;
+        }
+
+        function populateConfusionMatrix(data, tableId, metricsTableId) {
+            const cm = data.confusion_matrix;
+            const table = document.getElementById(tableId);
+            const metricsTable = document.getElementById(metricsTableId);
+
+            // Update confusion matrix
+            const rows = table.querySelectorAll('tr');
+            rows[1].querySelectorAll('td')[0].textContent = cm[0][0];
+            rows[1].querySelectorAll('td')[1].textContent = cm[0][1];
+            rows[2].querySelectorAll('td')[0].textContent = cm[1][0];
+            rows[2].querySelectorAll('td')[1].textContent = cm[1][1];
+
+            // Update metrics
+            const report = data.classification_report;
+            let metricsHTML = '<tr><th>Metric</th><th>Value</th></tr>';
+            metricsHTML += `<tr><td>Accuracy</td><td>${(data.accuracy * 100).toFixed(2)}%</td></tr>`;
+            metricsHTML += `<tr><td>Precision (Class 1)</td><td>${(report['1'].precision * 100).toFixed(2)}%</td></tr>`;
+            metricsHTML += `<tr><td>Recall (Class 1)</td><td>${(report['1'].recall * 100).toFixed(2)}%</td></tr>`;
+            metricsHTML += `<tr><td>F1-Score (Class 1)</td><td>${(report['1']['f1-score'] * 100).toFixed(2)}%</td></tr>`;
+            metricsTable.innerHTML = metricsHTML;
+        }
+
+        function populateFeatureImportance(importances) {
+            const container = document.getElementById('featureImportanceList');
+            const sorted = Object.entries(importances)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10);
+
+            const maxImportance = sorted[0][1];
+            let html = '';
+
+            sorted.forEach(([feature, importance]) => {
+                const percentage = (importance / maxImportance) * 100;
+                html += `
+                    <div class="feature-item">
+                        <div class="feature-name">${feature}</div>
+                        <div class="feature-bar" style="width: ${percentage}%;"></div>
+                        <div class="feature-value">${(importance * 100).toFixed(2)}%</div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function createROCChart(rocData) {
+            const fpr = rocData.fpr;
+            const tpr = rocData.tpr;
+
+            const trace1 = {
+                x: fpr,
+                y: tpr,
+                type: 'scatter',
+                mode: 'lines',
+                name: `Random Forest (AUC = ${rocData.auc.toFixed(3)})`,
+                line: { color: '#667eea', width: 2 }
+            };
+
+            const trace2 = {
+                x: [0, 1],
+                y: [0, 1],
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Random Classifier',
+                line: { color: '#999', width: 1, dash: 'dash' }
+            };
+
+            const layout = {
+                title: 'ROC Curve - Random Forest Model',
+                xaxis: { title: 'False Positive Rate' },
+                yaxis: { title: 'True Positive Rate' },
+                hovermode: 'closest'
+            };
+
+            Plotly.newPlot('rocCurveChart', [trace1, trace2], layout);
+        }
+
+        function createModelComparisonChart(metrics) {
+            const models = ['Random Forest', 'Isolation Forest'];
+            const accuracies = [metrics.rf_accuracy * 100, metrics.iso_accuracy * 100];
+
+            const trace = {
+                x: models,
+                y: accuracies,
+                type: 'bar',
+                marker: {
+                    color: ['#667eea', '#764ba2']
+                }
+            };
+
+            const layout = {
+                title: 'Model Accuracy Comparison',
+                yaxis: { title: 'Accuracy (%)' },
+                xaxis: { title: 'Model' }
+            };
+
+            Plotly.newPlot('modelComparisonChart', [trace], layout);
+        }
+
+        function refreshData() {
+            document.getElementById('metricsGrid').innerHTML = '<div class="loading"><div class="loading-spinner"></div><p>Loading...</p></div>';
+            loadAllData();
+        }
+
+        function showError(message) {
+            const grid = document.getElementById('metricsGrid');
+            grid.innerHTML = `<div class="error">${message}</div>`;
+        }
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', loadAllData);
+    </script>
+</body>
+</html>
